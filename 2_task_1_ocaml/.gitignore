@@ -1,0 +1,6 @@
+*.exe
+*.cmx
+*.cmi
+*.o
+*.cmo
+*.cma
