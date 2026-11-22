@@ -10,25 +10,31 @@ let rec insert t v =
 
 let of_list values = List.fold_left insert Empty values
 
-let rec inorder_rec t acc =
-  match t with
-  | Empty -> acc
-  | Node (l, v, r) -> inorder_rec l (v :: inorder_rec r acc)
+(* Обходим слева направо, накапливая элементы в обратном порядке. *)
+let inorder_rec t =
+  let rec walk t acc =
+    match t with
+    | Empty -> acc
+    | Node (l, v, r) ->
+        let acc = walk l acc in
+        walk r (v :: acc)
+  in
+  List.rev (walk t [])
 
 let inorder_iter t =
   let stack = Stack.create () in
   let acc = ref [] in
-  let rec descend = function
-    | Empty -> ()
+  let current = ref t in
+  (* Спускаемся влево, затем берём узел из стека и идём вправо. *)
+  while !current <> Empty || not (Stack.is_empty stack) do
+    match !current with
     | Node (l, v, r) ->
         Stack.push (v, r) stack;
-        descend l
-  in
-  descend t;
-  while not (Stack.is_empty stack) do
-    let v, r = Stack.pop stack in
-    acc := v :: !acc;
-    descend r
+        current := l
+    | Empty ->
+        let v, r = Stack.pop stack in
+        acc := v :: !acc;
+        current := r
   done;
   List.rev !acc
 
@@ -46,11 +52,11 @@ let take_first n l =
 let last10 l = take_first 10 (List.rev l) |> List.rev
 
 let avg_time_ms reps f =
-  let t0 = Unix.gettimeofday () in
+  let t0 = Sys.time () in
   for _ = 1 to reps do
     ignore (f ())
   done;
-  let t1 = Unix.gettimeofday () in
+  let t1 = Sys.time () in
   (t1 -. t0) *. 1000.0 /. float_of_int reps
 
 let show xs = "[" ^ String.concat "; " (List.map string_of_int xs) ^ "]"
@@ -61,22 +67,26 @@ let () =
   let values = List.init n (fun _ -> Random.State.int st 100_000_000) in
 
   let tree = of_list values in
-  let rec_ex = inorder_rec tree [] in
+  let rec_ex = inorder_rec tree in
   let iter_ex = inorder_iter tree in
 
-  let rec_ms = avg_time_ms 50 (fun () -> ignore (inorder_rec tree [])) in
-  let iter_ms = avg_time_ms 50 (fun () -> ignore (inorder_iter tree)) in
+  let expected = List.sort_uniq compare values in
+  let ok = rec_ex = iter_ex && rec_ex = expected && is_sorted rec_ex in
+  let rec_ms = avg_time_ms 50 (fun () -> inorder_rec tree) in
+  let iter_ms = avg_time_ms 50 (fun () -> inorder_iter tree) in
 
-  Printf.printf "Дерево BST из %d случайных значений.\n" n;
-  Printf.printf "Рекурсивный in-order: %d элементов, время %.3f мс\n"
+  Printf.printf "BST: %d random values, %d unique nodes\n" n (List.length expected);
+  Printf.printf "-------------------------------\n";
+  Printf.printf "Recursive in-order: %d elements, %.3f ms\n"
     (List.length rec_ex) rec_ms;
-  Printf.printf "  первые 10: %s\n" (show (take_first 10 rec_ex));
-  Printf.printf "  последние 10: %s\n" (show (last10 rec_ex));
-  Printf.printf "  отсортирован: %s\n" (if is_sorted rec_ex then "OK" else "FAIL");
-  Printf.printf "Итеративный (явный стек): %d элементов, время %.3f мс\n"
+  Printf.printf "  First 10: %s\n" (show (take_first 10 rec_ex));
+  Printf.printf "  Last 10:  %s\n" (show (last10 rec_ex));
+  Printf.printf "-------------------------------\n";
+  Printf.printf "Iterative in-order: %d elements, %.3f ms\n"
     (List.length iter_ex) iter_ms;
-  Printf.printf "  первые 10: %s\n" (show (take_first 10 iter_ex));
-  Printf.printf "  последние 10: %s\n" (show (last10 iter_ex));
-  Printf.printf "  отсортирован: %s\n" (if is_sorted iter_ex then "OK" else "FAIL");
-  Printf.printf "Результаты совпадают: %s\n" (if rec_ex = iter_ex then "OK" else "FAIL");
-  Printf.printf "Ускорение: %.2fx\n" (rec_ms /. iter_ms)
+  Printf.printf "  First 10: %s\n" (show (take_first 10 iter_ex));
+  Printf.printf "  Last 10:  %s\n" (show (last10 iter_ex));
+  Printf.printf "-------------------------------\n";
+  Printf.printf "CHECK: matching results, sorted, all unique values present -- %s\n"
+    (if ok then "OK" else "FAIL");
+  if not ok then exit 1
