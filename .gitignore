@@ -13,8 +13,15 @@ target/
 
 # Scala / Haskell build artifacts
 *.hi
+*.dyn_hi
+*.dyn_o
+*.cmi
+*.cmo
+*.cmx
+*.cma
 *.o
 *.exe
+*.pdb
 dist-newstyle/
 .ghc.environment.*
 
