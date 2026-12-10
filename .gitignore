@@ -13,8 +13,16 @@ target/
 
 # Scala / Haskell build artifacts
 *.hi
+*.dyn_hi
+*.dyn_o
+*.cmi
+*.cmo
+*.cmx
+*.cma
 *.o
 *.exe
+*.pdb
+*.qlf
 dist-newstyle/
 .ghc.environment.*
 
@@ -28,3 +36,7 @@ dist-newstyle/
 1_task_4_groovy/
 2_task_1_ocaml/
 2_task_2_scheme/
+2_task_3_rust/
+3_task_1_fsharp/
+3_task_2_elixir/
+3_task_3_clojure/
