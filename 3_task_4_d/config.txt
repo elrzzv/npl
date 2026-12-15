@@ -1,0 +1,4 @@
+# Server settings
+host = "localhost"
+port = 8080
+timeout = "fast"

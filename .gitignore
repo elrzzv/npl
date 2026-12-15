@@ -28,3 +28,13 @@ dist-newstyle/
 1_task_4_groovy/
 2_task_1_ocaml/
 2_task_2_scheme/
+2_task_3_rust/
+2_task_4_prolog/
+3_task_1_fsharp/
+3_task_2_elixir/
+3_task_3_clojure/
+
+# Задание 3.4
+/3_task_4_d/report.txt
+/3_task_4_d/*.obj
+/3_task_4_d/*.pdb
